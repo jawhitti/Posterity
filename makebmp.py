@@ -119,12 +119,12 @@ def hero():
 
 
 def slimed(img):
-    """Ring a cave's walls in green: the warning that a slime pit is near."""
+    """Line the inside of a cave's wall in green: a slime pit is near."""
     for y in range(N):
         for x in range(N):
             px, py = x + 0.5, y + 0.5
-            in_passage = abs(px - 16) <= HALF + WALL or abs(py - 16) <= HALF + WALL
-            if 15 <= math.hypot(px - 16, py - 16) <= 17.5 and not in_passage:
+            in_passage = abs(px - 16) <= HALF or abs(py - 16) <= HALF
+            if 10 <= math.hypot(px - 16, py - 16) <= 12.5 and not in_passage:
                 img[y][x] = LIME
     return img
 
