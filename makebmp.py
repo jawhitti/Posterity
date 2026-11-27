@@ -91,9 +91,7 @@ def tunnel(*corners):
 
 
 def slimepit():
-    img = cave()
-    disc(img, 16, 16, 8, BLACK)
-    return img
+    return cave(LIME)
 
 
 def wumpus():
