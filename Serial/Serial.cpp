@@ -378,7 +378,9 @@ void TSerialWindow::SendCommand(RTMessage Msg)
 //whatever it is you want to do.
 
 	wsprintf(Command,"AT H");
-	WriteComm(CPort,"+++ ",4);
+	//No space after +++: a modem escapes to command mode only when the
+	//three plus signs are followed by a pause, and the space cancels it.
+	WriteComm(CPort,"+++",3);
 	MessageBeep(0);
 	if(GetModule()->ExecDialog(new TMyInputDialog(this, "DIALOG_2"))!=IDCANCEL)
     	{
