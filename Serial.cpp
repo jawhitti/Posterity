@@ -507,7 +507,7 @@ void TSerialWindow::SerData(RTMessage Msg)
 				}
 			}
 	 	hDC=GetDC(HWindow);   
-		TextOut(HWindow,(LPSTR)Outstring,j);
+		TextOut(hDC,10,y,(LPSTR)Outstring,j);
 		y+=15;
 		if(y>Attr.H) y=10;
 	 	ReleaseDC(HWindow,hDC);  

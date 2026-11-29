@@ -1,0 +1,7 @@
+*.OBJ
+*.EXE
+*.RES
+*.DSK
+*.SYM
+*.MAP
+dosbox/

@@ -1,0 +1,48 @@
+#include <windows.h>
+
+// The original resource file is lost. Command IDs match the response-table
+// entries in SERIAL.CPP: CM_FIRST + 101..104 for the menu, control 101 for
+// the edit fields, and ID_FIRST + 101..104 for the COM port buttons.
+
+MENU_1 MENU
+BEGIN
+	POPUP "&Modem"
+	BEGIN
+		MENUITEM "&Dial...",         101
+		MENUITEM "&Send...",         102
+		MENUITEM "&Command...",      104
+		MENUITEM SEPARATOR
+		MENUITEM "S&tatus",          103
+	END
+END
+
+DIALOG_1 DIALOG 40, 40, 160, 60
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Dial"
+BEGIN
+	LTEXT         "Phone number:", -1, 8, 8, 144, 10
+	EDITTEXT      101, 8, 20, 144, 12, ES_AUTOHSCROLL
+	DEFPUSHBUTTON "OK", IDOK, 34, 40, 40, 14
+	PUSHBUTTON    "Cancel", IDCANCEL, 86, 40, 40, 14
+END
+
+DIALOG_2 DIALOG 40, 40, 200, 60
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Send"
+BEGIN
+	LTEXT         "Text to send:", -1, 8, 8, 184, 10
+	EDITTEXT      101, 8, 20, 184, 12, ES_AUTOHSCROLL
+	DEFPUSHBUTTON "OK", IDOK, 54, 40, 40, 14
+	PUSHBUTTON    "Cancel", IDCANCEL, 106, 40, 40, 14
+END
+
+DIALOG_3 DIALOG 40, 40, 160, 52
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+CAPTION "Comm Port"
+BEGIN
+	LTEXT      "Which port is the modem on?", -1, 8, 8, 144, 10
+	PUSHBUTTON "COM&1", 101,   8, 26, 32, 14
+	PUSHBUTTON "COM&2", 102,  44, 26, 32, 14
+	PUSHBUTTON "COM&3", 103,  80, 26, 32, 14
+	PUSHBUTTON "COM&4", 104, 116, 26, 32, 14
+END
