@@ -322,7 +322,6 @@ int TSerialWindow::CommNotification(RTMessage Msg)
 	 /*	wsprintf(Buffer,"CN RECEIVE");
 		SendMessage(HWindow,UM_DATA,lstrlen(Buffer),(long)Buffer); */
 		CheckReceiveBuffer();
-		FlushComm(CPort,1);
 		}
 	if(message & CN_TRANSMIT)
 		{
@@ -361,6 +360,7 @@ void TSerialWindow::SendText(RTMessage Msg)
 		if(lstrlen(Command)>0)
 			{
 			WriteComm(CPort,Command,lstrlen(Command));
+			WriteComm(CPort,"\r",1);
 			PostMessage(HWindow,UM_DATA,lstrlen(Command),(long)Command);
 			}
 		}
