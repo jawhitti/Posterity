@@ -24,6 +24,10 @@ The posted copy did not compile (`SerData` called `TextOut` with a window handle
 
 The remaining bugs are left in place: the init string writes its terminating NUL to the modem (so the first command after startup is ignored), `SendCommand` sends `"+++ "` with a trailing space (so it never escapes to command mode), "The telephone is ringing." is posted with a pointer to a stack buffer, and text is drawn outside `WM_PAINT`, so it runs off the window and vanishes on repaint.
 
+The DOSBox-X log shows each command as the emulated modem received it. The empty `-><-` after each `ATE1 S12=10` is the init string's NUL swallowing the next command, and text sent before the call connects reaches the modem as commands and gets `ERROR`:
+
+![DOSBox-X modem logs for both machines](modem-log.png)
+
 To run it, put a Windows 3.1 installation with Turbo C++ 3.0 for Windows (in `C:\TCWIN`) in `dosbox/a` and a copy in `dosbox/b`, then start both machines from this folder:
 
 ```
