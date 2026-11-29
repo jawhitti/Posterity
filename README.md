@@ -35,7 +35,7 @@ dosbox-x -conf serial-a.conf
 dosbox-x -conf serial-b.conf
 ```
 
-Each machine has a DOSBox-X emulated modem on COM2. `phonebook.txt` maps 555-1001 to machine A and 555-1002 to machine B. Build `E:\SERIAL.PRJ` in TCW on machine A; machine B starts `E:\SERIAL.EXE` when Windows loads. Choose COM2 in both, use Send to issue `at` until each modem answers `OK`, Send `atdt5551002` from A (Dial sends `ATDT ` with a space, which the emulated modem's phonebook does not match), and Send `ata` on B when it rings.
+Each machine has a DOSBox-X emulated modem on COM2. `phonebook.txt` maps 555-1001 to machine A and 555-1002 to machine B. Both configs mount this folder as drive E:. Build `SERIAL.PRJ` in Turbo C++ for Windows on machine A (Compile > Build All); machine B starts `SERIAL.EXE` from E: when Windows loads. Choose COM2 in both, use Send to issue `at` until each modem answers `OK`, Send `atdt5551002` from A (Dial sends `ATDT ` with a space, which the emulated modem's phonebook does not match), and Send `ata` on B when it rings.
 
 ### Wumpus
 
@@ -43,4 +43,4 @@ Hunt the Wumpus for Windows 3.1, written in Turbo C++ 3.0 with OWL 1.0 shortly a
 
 Only `WUMPUS.CPP` and `WUMPUS.HPP` survived. `WUMPUS.RC` (menu, accelerators and bitmap names) is recreated from the identifiers in the code, and `makebmp.py` draws the 16-colour tile bitmaps it names. The history in `Wumpus/` starts with the two original files as found.
 
-It builds with the same Windows 3.1 and Turbo C++ setup as Serial.cpp: open `E:\WUMPUS\WUMPUS.PRJ` in TCW and build.
+To build it, open `WUMPUS.PRJ` in Turbo C++ for Windows 3.0 and choose Compile > Build All. The project file expects Turbo C++ to be installed in `C:\TCWIN`.
