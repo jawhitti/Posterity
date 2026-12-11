@@ -1,0 +1,50 @@
+<?xml version="1.0" standalone="yes" ?>
+<Schema xmlns="http://schemas.microsoft.com/winfs/2002/11/18/schema"
+    Name="Longblog" MajorVersion="1" MinorVersion="2">
+    <Notes>A weblog stored in WinFS: a Blog holds Entries, an Entry holds Comments and links to an Image.</Notes>
+    <ReferencedSchema Name="WinFSTypes" MajorVersion="1" />
+    <ReferencedSchema Name="Base" MajorVersion="1" />
+
+    <Type Name="EntryLink" MajorVersion="1" MinorVersion="0" ExtendsType="Base.Link" ExtendsVersion="1">
+        <Notes>Link from a Blog to one of its Entries.</Notes>
+    </Type>
+    <Type Name="CommentLink" MajorVersion="1" MinorVersion="0" ExtendsType="Base.Link" ExtendsVersion="1">
+        <Notes>Link from an Entry to one of its Comments.</Notes>
+    </Type>
+    <Type Name="ImageLink" MajorVersion="1" MinorVersion="0" ExtendsType="Base.Link" ExtendsVersion="1">
+        <Notes>Link from an Entry to its image.</Notes>
+    </Type>
+
+    <Type Name="Blog" MajorVersion="1" MinorVersion="0" ExtendsType="Base.Item" ExtendsVersion="1">
+        <Field Name="Title" Type="WinFSTypes.nvarchar(256)" TypeMajorVersion="1" Nullable="false" MultiValued="false" />
+        <Field Name="Description" Type="WinFSTypes.nvarchar(1024)" TypeMajorVersion="1" Nullable="true" MultiValued="false" />
+        <Field Name="Entries" Type="Longblog.EntryLink" TypeMajorVersion="1" Nullable="true" MultiValued="true" />
+        <Index Name="Idx_Longblog_Blog_Title" Unique="false">
+            <IndexField Name="Title" SortAscending="true" />
+        </Index>
+    </Type>
+
+    <Type Name="Entry" MajorVersion="1" MinorVersion="0" ExtendsType="Base.Item" ExtendsVersion="1">
+        <Field Name="Title" Type="WinFSTypes.nvarchar(256)" TypeMajorVersion="1" Nullable="false" MultiValued="false" ContentIndexed="true" />
+        <Field Name="Body" Type="WinFSTypes.nvarchar(4000)" TypeMajorVersion="1" Nullable="true" MultiValued="false" ContentIndexed="true" />
+        <Field Name="Published" Type="WinFSTypes.datetime" TypeMajorVersion="1" Nullable="true" MultiValued="false" />
+        <Field Name="Comments" Type="Longblog.CommentLink" TypeMajorVersion="1" Nullable="true" MultiValued="true" />
+        <Field Name="Image" Type="Longblog.ImageLink" TypeMajorVersion="1" Nullable="true" MultiValued="true" />
+        <Index Name="Idx_Longblog_Entry_Published" Unique="false">
+            <IndexField Name="Published" SortAscending="false" />
+        </Index>
+    </Type>
+
+    <Type Name="Comment" MajorVersion="1" MinorVersion="0" ExtendsType="Base.Item" ExtendsVersion="1">
+        <Field Name="Author" Type="WinFSTypes.nvarchar(256)" TypeMajorVersion="1" Nullable="true" MultiValued="false" />
+        <Field Name="Body" Type="WinFSTypes.nvarchar(4000)" TypeMajorVersion="1" Nullable="true" MultiValued="false" ContentIndexed="true" />
+        <Field Name="Posted" Type="WinFSTypes.datetime" TypeMajorVersion="1" Nullable="true" MultiValued="false" />
+    </Type>
+
+    <Relationship Name="BlogEntries" MajorVersion="1" MinorVersion="0" Type="LinkBased"
+        Source="Longblog.Blog" SourceMajorVersion="1" Target="Longblog.Entry" TargetMajorVersion="1" LinkField="Entries" />
+    <Relationship Name="EntryComments" MajorVersion="1" MinorVersion="0" Type="LinkBased"
+        Source="Longblog.Entry" SourceMajorVersion="1" Target="Longblog.Comment" TargetMajorVersion="1" LinkField="Comments" />
+    <Relationship Name="EntryImage" MajorVersion="1" MinorVersion="0" Type="LinkBased"
+        Source="Longblog.Entry" SourceMajorVersion="1" Target="Base.Item" TargetMajorVersion="1" LinkField="Image" />
+</Schema>

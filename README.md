@@ -11,3 +11,7 @@ The code, build files and notes on running it again are in [Serial/](Serial/).
 ### Wumpus
 
 Hunt the Wumpus for Windows 3.1, written shortly after Serial.cpp. See [Wumpus/](Wumpus/).
+
+### Longblog
+
+A blog engine built on WinFS in the PDC 2003 Longhorn build. See [Longblog/](Longblog/).

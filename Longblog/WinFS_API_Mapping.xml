@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<map xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.microsoft.com/ObjectSpaces-v1">
+	<type name="Longblog.Blog" dataSource="Longblog.[Blog!V1]">
+		<uniqueKey name="m_ItemKey" alias="ItemKey" mappedBy="User" dataSource="ItemKey" dataType="bigint" />
+		<property name="m_Title" alias="Title" dataSource="Title" dataType="nvarchar(256)" />
+		<property name="m_Description" alias="Description" dataSource="Description" dataType="nvarchar(1024)" />
+		<property name="m_Created" alias="Created" dataSource="Created" dataType="datetime" />
+		<property name="m_Modified" alias="Modified" dataSource="Modified" dataType="datetime" />
+		<property name="m_LibraryBits" alias="LibraryBits" dataSource="LibraryBits" dataType="int" />
+		<property name="m_Version" alias="Version" dataSource="Version" dataType="nvarchar(256)" />
+		<property name="m_DisplayName" alias="DisplayName" dataSource="DisplayName" dataType="nvarchar(512)" />
+		<property name="m_Categories" alias="Categories" relationship="Base.Item!Categories" side="Parent" relatedProperty="m_Base_Item_Categories_ReciprocalMember" />
+		<property name="m_Extensions" alias="Extensions" relationship="Base.Item!Extensions" side="Parent" relatedProperty="m_Base_Item_Extensions_ReciprocalMember" />
+		<property name="m_ItemIDKey" alias="ItemIDKey" dataSource="ItemID!Key" dataType="varbinary(800)" />
+		<property name="m_ItemIDAuthority" alias="ItemIDAuthority" dataSource="ItemID!Authority" dataType="uniqueidentifier" />
+		<property name="m_ItemIDType" alias="ItemIDType" dataSource="ItemID!Type" dataType="uniqueidentifier" />
+		<property name="m_TaskApplication_TargetToLink" relationship="Target_UserTask.TaskApplication" side="Parent" relatedProperty="m_TaskApplication_LinkToTarget" />
+		<property name="m_Attachments_TargetToLink" relationship="Target_ShellTask.Attachments" side="Parent" relatedProperty="m_Attachments_LinkToTarget" />
+		<property name="m_ServiceProvider_TargetToLink" relationship="Target_Service.ServiceProvider" side="Parent" relatedProperty="m_ServiceProvider_LinkToTarget" />
+		<property name="m_EventBody_TargetToLink" relationship="Target_Core.EventBody" side="Parent" relatedProperty="m_EventBody_LinkToTarget" />
+		<property name="m_FolderMembers_TargetToLink" relationship="Target_Base.FolderMembers" side="Parent" relatedProperty="m_FolderMembers_LinkToTarget" />
+	</type>
+	<type name="Longblog.Entry" dataSource="Longblog.[Entry!V1]">
+		<uniqueKey name="m_ItemKey" alias="ItemKey" mappedBy="User" dataSource="ItemKey" dataType="bigint" />
+		<property name="m_Title" alias="Title" dataSource="Title" dataType="nvarchar(256)" />
+		<property name="m_Body" alias="Body" dataSource="Body" dataType="nvarchar(4000)" />
+		<property name="m_Published" alias="Published" dataSource="Published" dataType="datetime" />
+		<property name="m_Image" alias="Image" relationship="Longblog.Entry!Image" side="Parent" relatedProperty="m_Longblog_Entry_Image_ReciprocalMember" />
+		<property name="m_Created" alias="Created" dataSource="Created" dataType="datetime" />
+		<property name="m_Modified" alias="Modified" dataSource="Modified" dataType="datetime" />
+		<property name="m_LibraryBits" alias="LibraryBits" dataSource="LibraryBits" dataType="int" />
+		<property name="m_Version" alias="Version" dataSource="Version" dataType="nvarchar(256)" />
+		<property name="m_DisplayName" alias="DisplayName" dataSource="DisplayName" dataType="nvarchar(512)" />
+		<property name="m_Categories" alias="Categories" relationship="Base.Item!Categories" side="Parent" relatedProperty="m_Base_Item_Categories_ReciprocalMember" />
+		<property name="m_Extensions" alias="Extensions" relationship="Base.Item!Extensions" side="Parent" relatedProperty="m_Base_Item_Extensions_ReciprocalMember" />
+		<property name="m_ItemIDKey" alias="ItemIDKey" dataSource="ItemID!Key" dataType="varbinary(800)" />
+		<property name="m_ItemIDAuthority" alias="ItemIDAuthority" dataSource="ItemID!Authority" dataType="uniqueidentifier" />
+		<property name="m_ItemIDType" alias="ItemIDType" dataSource="ItemID!Type" dataType="uniqueidentifier" />
+		<property name="m_TaskApplication_TargetToLink" relationship="Target_UserTask.TaskApplication" side="Parent" relatedProperty="m_TaskApplication_LinkToTarget" />
+		<property name="m_Attachments_TargetToLink" relationship="Target_ShellTask.Attachments" side="Parent" relatedProperty="m_Attachments_LinkToTarget" />
+		<property name="m_ServiceProvider_TargetToLink" relationship="Target_Service.ServiceProvider" side="Parent" relatedProperty="m_ServiceProvider_LinkToTarget" />
+		<property name="m_EventBody_TargetToLink" relationship="Target_Core.EventBody" side="Parent" relatedProperty="m_EventBody_LinkToTarget" />
+		<property name="m_FolderMembers_TargetToLink" relationship="Target_Base.FolderMembers" side="Parent" relatedProperty="m_FolderMembers_LinkToTarget" />
+	</type>
+	<type name="Longblog.Comment" dataSource="Longblog.[Comment!V1]">
+		<uniqueKey name="m_ItemKey" alias="ItemKey" mappedBy="User" dataSource="ItemKey" dataType="bigint" />
+		<property name="m_Author" alias="Author" dataSource="Author" dataType="nvarchar(256)" />
+		<property name="m_Body" alias="Body" dataSource="Body" dataType="nvarchar(4000)" />
+		<property name="m_Posted" alias="Posted" dataSource="Posted" dataType="datetime" />
+		<property name="m_Created" alias="Created" dataSource="Created" dataType="datetime" />
+		<property name="m_Modified" alias="Modified" dataSource="Modified" dataType="datetime" />
+		<property name="m_LibraryBits" alias="LibraryBits" dataSource="LibraryBits" dataType="int" />
+		<property name="m_Version" alias="Version" dataSource="Version" dataType="nvarchar(256)" />
+		<property name="m_DisplayName" alias="DisplayName" dataSource="DisplayName" dataType="nvarchar(512)" />
+		<property name="m_Categories" alias="Categories" relationship="Base.Item!Categories" side="Parent" relatedProperty="m_Base_Item_Categories_ReciprocalMember" />
+		<property name="m_Extensions" alias="Extensions" relationship="Base.Item!Extensions" side="Parent" relatedProperty="m_Base_Item_Extensions_ReciprocalMember" />
+		<property name="m_ItemIDKey" alias="ItemIDKey" dataSource="ItemID!Key" dataType="varbinary(800)" />
+		<property name="m_ItemIDAuthority" alias="ItemIDAuthority" dataSource="ItemID!Authority" dataType="uniqueidentifier" />
+		<property name="m_ItemIDType" alias="ItemIDType" dataSource="ItemID!Type" dataType="uniqueidentifier" />
+		<property name="m_TaskApplication_TargetToLink" relationship="Target_UserTask.TaskApplication" side="Parent" relatedProperty="m_TaskApplication_LinkToTarget" />
+		<property name="m_Attachments_TargetToLink" relationship="Target_ShellTask.Attachments" side="Parent" relatedProperty="m_Attachments_LinkToTarget" />
+		<property name="m_ServiceProvider_TargetToLink" relationship="Target_Service.ServiceProvider" side="Parent" relatedProperty="m_ServiceProvider_LinkToTarget" />
+		<property name="m_EventBody_TargetToLink" relationship="Target_Core.EventBody" side="Parent" relatedProperty="m_EventBody_LinkToTarget" />
+		<property name="m_FolderMembers_TargetToLink" relationship="Target_Base.FolderMembers" side="Parent" relatedProperty="m_FolderMembers_LinkToTarget" />
+	</type>
+	<type name="Longblog.ImageLink" dataSource="Longblog.[ImageLink!V1]">
+		<uniqueKey name="m_ElementID" alias="ElementID" mappedBy="User" dataSource="ElementID" dataType="uniqueidentifier" />
+		<property name="m_ItemKey" alias="ItemKey" dataSource="ItemKey" dataType="bigint" />
+		<property name="m_OwningElementID" alias="OwningElementID" dataSource="OwningElementID" dataType="uniqueidentifier" />
+		<property name="m_Usage" alias="Usage" dataSource="Usage" dataType="uniqueidentifier" />
+		<property name="m_Name" alias="Name" dataSource="Name" dataType="nvarchar(255)" />
+		<property name="m_IsOwned" alias="IsOwned" dataSource="IsOwned" dataType="bit" />
+		<property name="m_Extensions" alias="Extensions" relationship="Base.Link!Extensions" side="Parent" relatedProperty="m_Base_Link_Extensions_ReciprocalMember" />
+		<property name="m_TargetKey" alias="TargetKey" dataSource="Target!Key" dataType="varbinary(800)" />
+		<property name="m_TargetAuthority" alias="TargetAuthority" dataSource="Target!Authority" dataType="uniqueidentifier" />
+		<property name="m_TargetType" alias="TargetType" dataSource="Target!Type" dataType="uniqueidentifier" />
+		<property name="m_Longblog_Entry_Image_ReciprocalMember" relationship="Longblog.Entry!Image" side="Child" relatedProperty="m_Image" />
+	</type>
+	<relationship name="Longblog.Entry!Image" type="OneToMany" parentType="Longblog.Entry" childType="Longblog.ImageLink" childConstraint="Meta.GetUsageForField(N'Longblog',N'Entry',N'Image') = {0}.Usage">
+		<key parent="ItemKey" child="ItemKey" />
+	</relationship>
+	<relationship name="Base.Item!Categories" type="OneToMany" parentType="System.Storage.Item" childType="System.Storage.Link" childConstraint="Meta.GetUsageForField(N'Base',N'Item',N'Categories') = {0}.Usage">
+		<key parent="ItemKey" child="ItemKey" />
+	</relationship>
+	<relationship name="Base.Item!Extensions" type="OneToMany" parentType="System.Storage.Item" childType="System.Storage.Extension" childConstraint="Meta.GetUsageForField(N'Base',N'Item',N'Extensions') = {0}.Usage">
+		<key parent="ItemKey" child="ItemKey" />
+	</relationship>
+	<relationship name="Target_UserTask.TaskApplication" type="OneToMany" parentType="System.Storage.Item" childType="System.Storage.Link" childConstraint="Meta.GetUsageForField(N'UserTask',N'UserTask',N'Application') = {0}.Usage">
+		<key parent="ItemID!Key" child="Target!Key" />
+	</relationship>
+	<relationship name="Target_ShellTask.Attachments" type="OneToMany" parentType="System.Storage.Item" childType="System.Storage.Link" childConstraint="Meta.GetUsageForField(N'Core',N'Flow',N'Attachments') = {0}.Usage">
+		<key parent="ItemID!Key" child="Target!Key" />
+	</relationship>
+	<relationship name="Target_Service.ServiceProvider" type="OneToMany" parentType="System.Storage.Item" childType="System.Storage.Link" childConstraint="Meta.GetUsageForField(N'Service',N'Service',N'Provider') = {0}.Usage">
+		<key parent="ItemID!Key" child="Target!Key" />
+	</relationship>
+	<relationship name="Target_Core.EventBody" type="OneToMany" parentType="System.Storage.Item" childType="System.Storage.Link" childConstraint="Meta.GetUsageForField(N'Core',N'Event',N'Body') = {0}.Usage">
+		<key parent="ItemID!Key" child="Target!Key" />
+	</relationship>
+	<relationship name="Target_Base.FolderMembers" type="OneToMany" parentType="System.Storage.Item" childType="System.Storage.Link" childConstraint="Meta.GetUsageForField(N'Base',N'Folder',N'Members') = {0}.Usage">
+		<key parent="ItemID!Key" child="Target!Key" />
+	</relationship>
+	<relationship name="Base.Link!Extensions" type="OneToMany" parentType="System.Storage.Link" childType="System.Storage.Extension" childConstraint="Meta.GetUsageForField(N'Base',N'Link',N'Extensions') = {0}.Usage">
+		<key parent="ElementID" child="OwningElementID" />
+	</relationship>
+</map>
