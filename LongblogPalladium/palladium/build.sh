@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Longblog's NGSCB pieces on macOS with clang and lld-link:
+# Builds Longblog's Palladium pieces on macOS with clang and lld-link:
 #   out/lbcomment.exe, out/lbreader.exe   nexus agents (ncastub.lib only, base 0x01000000)
 #   out/lbquote.dll                       VerifyQuote for the web server
 # Needs the NGSCB SDK and the Longhorn SDK's Win32 headers and libraries, which

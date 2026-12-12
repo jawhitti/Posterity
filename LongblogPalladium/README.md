@@ -19,27 +19,27 @@ Schema 1.3 adds `Comment.Agent` (the digest of the agent that sent a comment) an
 |---|---|
 | `Longblog.xml`, `Longblog.cs`, `WinFS_API_Mapping.xml` | Schema, item classes and ObjectSpaces mapping |
 | `web/` | The ASP.NET pages and host. `Attestation.cs` checks quotes; `Comment.ashx` and `Subscriber.ashx` serve the agents |
-| `ngscb/lbcomment.c`, `ngscb/lbreader.c` | The two agents, in C against the nexus API only (`ncastub.lib`) |
-| `ngscb/http.c` | HTTP and quote helpers shared by the agents |
-| `ngscb/lbquote.c`, `ngscb/helpers.c` | `lbquote.dll`, which exports Microsoft's `VerifyQuote` to the C# server |
-| `ngscb/build.sh` | Builds the agents and the DLL with clang and lld-link |
-| `ngscb/AGENT.BAT`, `ngscb/LINK.BAT` | Start an agent in the nexus; `LINK.BAT` handles `longblog:` links |
+| `palladium/lbcomment.c`, `palladium/lbreader.c` | The two agents, in C against the nexus API only (`ncastub.lib`) |
+| `palladium/http.c` | HTTP and quote helpers shared by the agents |
+| `palladium/lbquote.c`, `palladium/helpers.c` | `lbquote.dll`, which exports Microsoft's `VerifyQuote` to the C# server |
+| `palladium/build.sh` | Builds the agents and the DLL with clang and lld-link |
+| `palladium/AGENT.BAT`, `palladium/LINK.BAT` | Start an agent in the nexus; `LINK.BAT` handles `longblog:` links |
 
 ## Building the agents
 
-`ngscb/build.sh` needs the NGSCB SDK and the Longhorn SDK's Win32 headers, which are Microsoft's and not in this
+`palladium/build.sh` needs the NGSCB SDK and the Longhorn SDK's Win32 headers, which are Microsoft's and not in this
 repository. See the comments at the top of the script.
 
 ## Running
 
-On Windows Longhorn build 4051 with NGSCB configured (`ngconfig /config`), USB keyboard and mouse, and the display at
+On Windows Longhorn build 4051 with Palladium configured (`ngconfig /config`), USB keyboard and mouse, and the display at
 1024x768 in 32-bit colour, as Administrator, from this folder:
 
 ```
 RUN.BAT
 ```
 
-`RUN.BAT` installs schema 1.3 (which wipes the store), copies the agents and `lbquote.dll` from `ngscb/out/`, and
+`RUN.BAT` installs schema 1.3 (which wipes the store), copies the agents and `lbquote.dll` from `palladium/out/`, and
 registers the `longblog:` link type. The blog is at http://localhost:8080/.
 
 Write-up: [Palladium](https://strangequery.com/jasonw/palladium/)

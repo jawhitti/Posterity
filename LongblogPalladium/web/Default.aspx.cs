@@ -45,7 +45,7 @@ public class DefaultPage : Page
     }
 
     // A subscriber-only entry shows its title here and nothing else; the reader agent shows the rest.
-    // A longblog: link starts an agent on the reader's own machine (see ngscb\LINK.BAT).
+    // A longblog: link starts an agent on the reader's own machine (see palladium\LINK.BAT).
     protected string BodyHtml(Entry en)
     {
         if (ForSubscribers(en))

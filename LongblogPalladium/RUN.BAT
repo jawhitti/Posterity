@@ -15,11 +15,11 @@ copy /y %~dp0web\*.aspx.cs %WEB% >nul
 copy /y %~dp0web\*.ashx %WEB% >nul
 copy /y %~dp0web\web.config %WEB% >nul
 %FW%\csc.exe /nologo /t:library /out:%WEB%\bin\Attestation.dll /r:System.Web.dll %~dp0web\Attestation.cs
-rem The NGSCB pieces, if ngscb\build.sh has built them: VerifyQuote for the server, and the agents it trusts.
-if exist %~dp0ngscb\out\lbquote.dll copy /y %~dp0ngscb\out\lbquote.dll %WEB%\bin >nul
+rem The Palladium pieces, if palladium\build.sh has built them: VerifyQuote for the server, and the agents it trusts.
+if exist %~dp0palladium\out\lbquote.dll copy /y %~dp0palladium\out\lbquote.dll %WEB%\bin >nul
 if not exist %OUT%\agents mkdir %OUT%\agents
-if exist %~dp0ngscb\out\lbcomment.exe copy /y %~dp0ngscb\out\*.exe %OUT%\agents >nul
-copy /y %~dp0ngscb\*.BAT %OUT%\agents >nul
+if exist %~dp0palladium\out\lbcomment.exe copy /y %~dp0palladium\out\*.exe %OUT%\agents >nul
+copy /y %~dp0palladium\*.BAT %OUT%\agents >nul
 rem longblog: links in the blog's pages start the agents through LINK.BAT.
 reg add HKCR\longblog /ve /d "URL:Longblog agent" /f >nul
 reg add HKCR\longblog /v "URL Protocol" /d "" /f >nul
