@@ -15,3 +15,7 @@ Hunt the Wumpus for Windows 3.1, written shortly after Serial.cpp. See [Wumpus/]
 ### Longblog
 
 A blog engine built on WinFS in the PDC 2003 Longhorn build. See [Longblog/](Longblog/).
+
+### Longblog on Palladium
+
+Longblog with attested comments and subscriber-only entries, built on the PDC 2003 Palladium (NGSCB) preview. See [LongblogPalladium/](LongblogPalladium/).

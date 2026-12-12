@@ -1,0 +1,45 @@
+# Longblog on Palladium
+
+[Longblog](../Longblog/), the WinFS blog engine for Windows Longhorn build 4051 (PDC 2003), with two features built
+on Palladium, the Next-Generation Secure Computing Base preview in the same build:
+
+- **Attested comments.** A comment agent, `lbcomment.exe`, runs in the nexus and takes the comment in a trusted window.
+  It sends the comment with a quote from the nexus. The server accepts it only if the quote names the agent it
+  trusts, covers the comment as sent, and carries a one-time number the server issued. The page marks such comments
+  "(attested)".
+- **Subscriber-only entries.** An entry marked for subscribers shows only its title in the browser. A reader agent,
+  `lbreader.exe`, sends a quote over a one-time number, and the server answers with the entries' text, which the agent
+  shows in a trusted window.
+
+Schema 1.3 adds `Comment.Agent` (the digest of the agent that sent a comment) and `Entry.Audience`.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `Longblog.xml`, `Longblog.cs`, `WinFS_API_Mapping.xml` | Schema, item classes and ObjectSpaces mapping |
+| `web/` | The ASP.NET pages and host. `Attestation.cs` checks quotes; `Comment.ashx` and `Subscriber.ashx` serve the agents |
+| `ngscb/lbcomment.c`, `ngscb/lbreader.c` | The two agents, in C against the nexus API only (`ncastub.lib`) |
+| `ngscb/http.c` | HTTP and quote helpers shared by the agents |
+| `ngscb/lbquote.c`, `ngscb/helpers.c` | `lbquote.dll`, which exports Microsoft's `VerifyQuote` to the C# server |
+| `ngscb/build.sh` | Builds the agents and the DLL with clang and lld-link |
+| `ngscb/AGENT.BAT`, `ngscb/LINK.BAT` | Start an agent in the nexus; `LINK.BAT` handles `longblog:` links |
+
+## Building the agents
+
+`ngscb/build.sh` needs the NGSCB SDK and the Longhorn SDK's Win32 headers, which are Microsoft's and not in this
+repository. See the comments at the top of the script.
+
+## Running
+
+On Windows Longhorn build 4051 with NGSCB configured (`ngconfig /config`), USB keyboard and mouse, and the display at
+1024x768 in 32-bit colour, as Administrator, from this folder:
+
+```
+RUN.BAT
+```
+
+`RUN.BAT` installs schema 1.3 (which wipes the store), copies the agents and `lbquote.dll` from `ngscb/out/`, and
+registers the `longblog:` link type. The blog is at http://localhost:8080/.
+
+Write-up: [Palladium](https://strangequery.com/jasonw/palladium/)
