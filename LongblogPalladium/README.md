@@ -24,6 +24,7 @@ Schema 1.3 adds `Comment.Agent` (the digest of the agent that sent a comment) an
 | `palladium/lbquote.c`, `palladium/helpers.c` | `lbquote.dll`, which exports Microsoft's `VerifyQuote` to the C# server |
 | `palladium/build.sh` | Builds the agents and the DLL with clang and lld-link |
 | `palladium/AGENT.BAT`, `palladium/LINK.BAT` | Start an agent in the nexus; `LINK.BAT` handles `longblog:` links |
+| `install/` | `MAKEMSI.BAT` and `makemsi.vbs` build `LongblogAgents.msi` on Longhorn 4051 with Windows Installer's database API and `makecab`; the package installs the agents in Program Files\Longblog and registers `longblog:` links, and installs only on build 4051 with Palladium set up |
 
 ## Building the agents
 
