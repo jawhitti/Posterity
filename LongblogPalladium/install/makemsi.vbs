@@ -59,7 +59,7 @@ Run "CREATE TABLE `InstallUISequence` (`Action` CHAR(72) NOT NULL, `Condition` C
 Insert "Property", "`Property`, `Value`", Array("ProductCode", ProductCode)
 Insert "Property", "`Property`, `Value`", Array("UpgradeCode", UpgradeCode)
 Insert "Property", "`Property`, `Value`", Array("ProductName", "Longblog Agents")
-Insert "Property", "`Property`, `Value`", Array("ProductVersion", "1.3.0")
+Insert "Property", "`Property`, `Value`", Array("ProductVersion", "1.4.0")
 Insert "Property", "`Property`, `Value`", Array("ProductLanguage", "1033")
 Insert "Property", "`Property`, `Value`", Array("Manufacturer", "Longblog")
 Insert "Property", "`Property`, `Value`", Array("ALLUSERS", "1")

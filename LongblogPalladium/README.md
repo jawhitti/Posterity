@@ -10,6 +10,10 @@ on Palladium, the Next-Generation Secure Computing Base preview in the same buil
 - **Subscriber-only entries.** An entry marked for subscribers shows only its title in the browser. A reader agent,
   `lbreader.exe`, sends a quote over a one-time number, and the server answers with the entries' text, which the agent
   shows in a trusted window.
+- **Offline copy.** The reader keeps the last entries it was given in `lbreader.dat`, next to the agent, and shows
+  them when the server doesn't answer. The file is encrypted with an AES key sealed to the reader with `SealNx`, so
+  only the same `lbreader.exe` can open it. In build 4051 sealing happens inside `ncastub.lib` with a key compiled
+  into the library, so the protection is nominal.
 
 Schema 1.3 adds `Comment.Agent` (the digest of the agent that sent a comment) and `Entry.Audience`.
 
