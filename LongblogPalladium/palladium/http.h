@@ -12,6 +12,10 @@ STATUS HttpInit(void);
 STATUS HttpRequest(const char *Verb, const char *Path, BYTE *Body, ULONG BodyLen,
                    BYTE *Reply, ULONG ReplyMax, ULONG *HttpStatus, BYTE **Content, ULONG *ContentLen);
 
+/* Connects to localhost:8080 and sends one request. The caller reads the reply from the
+   socket as it arrives and closes it. */
+SOCKET HttpOpen(const char *Verb, const char *Path, BYTE *Body, ULONG BodyLen);
+
 /* A quote from the nexus over SHA-1(Data), ready to send: quote length, quote. */
 STATUS QuoteOver(BYTE *Data, ULONG DataLen, BYTE *Out, ULONG *OutLen);
 

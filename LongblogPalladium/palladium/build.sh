@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds Longblog's Palladium pieces on macOS with clang and lld-link:
-#   out/lbcomment.exe, out/lbreader.exe   nexus agents (ncastub.lib only, base 0x01000000)
+#   out/lbcomment.exe, out/lbreader.exe, out/lbstream.exe   nexus agents (ncastub.lib only, base 0x01000000)
 #   out/lbquote.dll                       VerifyQuote for the web server
 # Needs the NGSCB SDK and the Longhorn SDK's Win32 headers and libraries, which
 # are Microsoft's and not in this repository:
@@ -23,6 +23,7 @@ agent() {   # agent <name>: <name>.c + http.c
 }
 agent lbcomment
 agent lbreader
+agent lbstream
 
 # lbquote.dll. verifyquote.lib needs two 64-bit arithmetic helpers that
 # Longhorn 4051's msvcrt.dll doesn't export; helpers.c supplies them.

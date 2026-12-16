@@ -49,7 +49,7 @@ public class DefaultPage : Page
     protected string BodyHtml(Entry en)
     {
         if (ForSubscribers(en))
-            return "<span class=\"subscribers\">For subscribers only. <a href=\"longblog:read\">Open the Longblog reader</a> to read it.</span>";
+            return "<span class=\"subscribers\">For subscribers only. <a href=\"longblog:read\">Open the Longblog reader</a> to read it, or <a href=\"longblog:stream\">stream it</a>.</span>";
         return Server.HtmlEncode(en.Body.Value);
     }
 

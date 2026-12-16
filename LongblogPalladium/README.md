@@ -1,6 +1,6 @@
 # Longblog on Palladium
 
-[Longblog](../Longblog/), the WinFS blog engine for Windows Longhorn build 4051 (PDC 2003), with two features built
+[Longblog](../Longblog/), the WinFS blog engine for Windows Longhorn build 4051 (PDC 2003), with features built
 on Palladium, the Next-Generation Secure Computing Base preview in the same build:
 
 - **Attested comments.** A comment agent, `lbcomment.exe`, runs in the nexus and takes the comment in a trusted window.
@@ -10,10 +10,14 @@ on Palladium, the Next-Generation Secure Computing Base preview in the same buil
 - **Subscriber-only entries.** An entry marked for subscribers shows only its title in the browser. A reader agent,
   `lbreader.exe`, sends a quote over a one-time number, and the server answers with the entries' text, which the agent
   shows in a trusted window.
-- **Offline copy.** The reader keeps the last entries it was given in `lbreader.dat`, next to the agent, and shows
-  them when the server doesn't answer. The file is encrypted with an AES key sealed to the reader with `SealNx`, so
-  only the same `lbreader.exe` can open it. In build 4051 sealing happens inside `ncastub.lib` with a key compiled
+- **Offline copy.** The reader keeps the last entries it was given in `lbreader.dat`, in the user's profile
+  (`%USERPROFILE%\Application Data\Longblog`), and shows them when the server doesn't answer. The file is
+  encrypted with an AES key sealed to the reader with `SealNx`, so only the same `lbreader.exe` can open it. In build 4051 sealing happens inside `ncastub.lib` with a key compiled
   into the library, so the protection is nominal.
+- **Streaming.** A third agent, `lbstream.exe`, attests the same way and plays the newest subscriber-only entry in a
+  trusted window one word at a time. `Stream.ashx` sends about four words a second, flushing after each, as plain
+  UTF-16 over HTTP; the agent's socket calls are made by `ngshadow.exe` in Windows, so the words cross Windows
+  unencrypted.
 
 Schema 1.3 adds `Comment.Agent` (the digest of the agent that sent a comment) and `Entry.Audience`.
 
@@ -22,8 +26,8 @@ Schema 1.3 adds `Comment.Agent` (the digest of the agent that sent a comment) an
 | Path | What it is |
 |---|---|
 | `Longblog.xml`, `Longblog.cs`, `WinFS_API_Mapping.xml` | Schema, item classes and ObjectSpaces mapping |
-| `web/` | The ASP.NET pages and host. `Attestation.cs` checks quotes; `Comment.ashx` and `Subscriber.ashx` serve the agents |
-| `palladium/lbcomment.c`, `palladium/lbreader.c` | The two agents, in C against the nexus API only (`ncastub.lib`) |
+| `web/` | The ASP.NET pages and host. `Attestation.cs` checks quotes; `Comment.ashx`, `Subscriber.ashx` and `Stream.ashx` serve the agents. `lbweb.cs` is the web host, which can send a reply in pieces |
+| `palladium/lbcomment.c`, `palladium/lbreader.c`, `palladium/lbstream.c` | The three agents, in C against the nexus API only (`ncastub.lib`) |
 | `palladium/http.c` | HTTP and quote helpers shared by the agents |
 | `palladium/lbquote.c`, `palladium/helpers.c` | `lbquote.dll`, which exports Microsoft's `VerifyQuote` to the C# server |
 | `palladium/build.sh` | Builds the agents and the DLL with clang and lld-link |

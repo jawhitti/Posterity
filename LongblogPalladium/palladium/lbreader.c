@@ -7,9 +7,9 @@
    and the server answers with the entries as UTF-16 text.
 
    It also keeps an offline copy of the last entries it was given, for when the
-   server can't be reached. The copy sits on the Windows disk in LB_COPY_FILE, next
-   to the agent (AGENT.BAT starts ngshadow in the agent's folder, and ngshadow does
-   the agent's file I/O), encrypted with a fresh AES key that is sealed to this agent:
+   server can't be reached. The copy sits on the Windows disk in the user's profile,
+   %USERPROFILE%\Application Data\Longblog\lbreader.dat (build 4051 doesn't set
+   APPDATA), encrypted with a fresh AES key that is sealed to this agent:
 
        sealed key length (4) | sealed key | text length (4) | encrypted text
 
@@ -18,11 +18,28 @@
 #include <expo.h>
 #include "http.h"
 
-#define LB_COPY_FILE L"lbreader.dat"
 #define LB_KEY_LEN   AES_KEYSIZE_128
+#define LB_PATH_MAX  260
 
-/* ncastub.lib's random number generator; the SDK headers don't declare it. */
+/* Two ncastub.lib functions the SDK headers don't declare: its random number
+   generator, and a call that reads an environment variable of the agent's ngshadow
+   process (an Expo request, answered by ngshadow with GetEnvironmentVariableW). */
 STATUS TrustGenRandom(ULONG Length, BYTE *Buffer);
+DWORD LxpGetEnvironmentVariableW(WCHAR *Name, WCHAR *Buffer, DWORD Size);
+
+/* Puts %USERPROFILE%\Application Data\Longblog in Folder and the copy's path in File. The agent knows the
+   user only through ngshadow's environment, which Windows sets. */
+static BOOL CopyPaths(WCHAR *Folder, WCHAR *File)
+{
+    DWORD len = LxpGetEnvironmentVariableW(L"USERPROFILE", Folder, LB_PATH_MAX);
+
+    if (len == 0 || len >= LB_PATH_MAX
+        || !SUCCESS(StringCchCatW(Folder, LB_PATH_MAX, L"\\Application Data\\Longblog"))
+        || !SUCCESS(StringCchCopyW(File, LB_PATH_MAX, Folder))
+        || !SUCCESS(StringCchCatW(File, LB_PATH_MAX, L"\\lbreader.dat")))
+        return FALSE;
+    return TRUE;
+}
 
 static VOID *Alloc(ULONG size)
 {
@@ -43,14 +60,18 @@ static const WCHAR Dialog[] =
     L"    </DockPanel>\n"
     L"</FlowPanel>";
 
-/* Writes Len bytes of Text to LB_COPY_FILE, encrypted, with the key sealed to this agent. */
+/* Writes Len bytes of Text to the copy's file, encrypted, with the key sealed to this agent. */
 static VOID SaveCopy(WCHAR *Text, ULONG Len)
 {
     BYTE key[LB_KEY_LEN], *file;
     ULONG sealedLen = 0, cipherLen = (Len / AES_BLOCKLEN + 1) * AES_BLOCKLEN, at;
+    WCHAR folder[LB_PATH_MAX], path[LB_PATH_MAX];
     DWORD written;
     EXPO_HANDLE h;
 
+    if (!CopyPaths(folder, path))
+        return;
+    ExpoCreateDirectoryW(folder, NULL);   /* fails harmlessly if it's already there */
     if (TrustGenRandom(sizeof(key), key) < 0
         || SealNx(sizeof(key), key, 0, NULL, &sealedLen, NULL) != STATUS_BUFFER_TOO_SMALL)
         return;
@@ -65,7 +86,7 @@ static VOID SaveCopy(WCHAR *Text, ULONG Len)
         memcpy(file + at, &Len, sizeof(ULONG));
         at += sizeof(ULONG);
         if (SUCCESS(AESEncrypt(sizeof(key), key, Len, (BYTE *)Text, &cipherLen, file + at))) {
-            h = ExpoCreateFileW(LB_COPY_FILE, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+            h = ExpoCreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
             if (h != INVALID_HANDLE_VALUE) {
                 ExpoWriteFile(h, file, at + cipherLen, &written, NULL);
                 ExpoCloseHandle(h);
@@ -76,17 +97,20 @@ static VOID SaveCopy(WCHAR *Text, ULONG Len)
     TrustHeapFree(TrustGetProcessHeap(), 0, file);
 }
 
-/* Reads LB_COPY_FILE back into Text (zero-terminated UTF-16). Fails if there is no
+/* Reads the copy's file back into Text (zero-terminated UTF-16). Fails if there is no
    copy, or if it was sealed to some other agent. */
 static STATUS LoadCopy(WCHAR *Text, ULONG TextMax)
 {
     BYTE key[LB_KEY_LEN], digest[MAX_DIGEST_LEN], *file = NULL, *plain = NULL;
     ULONG fileLen, sealedLen, textLen, keyLen = sizeof(key), digestLen = sizeof(digest), plainLen;
+    WCHAR folder[LB_PATH_MAX], path[LB_PATH_MAX];
     DWORD read;
     EXPO_HANDLE h;
     STATUS status = STATUS_FAILURE;
 
-    h = ExpoCreateFileW(LB_COPY_FILE, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (!CopyPaths(folder, path))
+        return status;
+    h = ExpoCreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h == INVALID_HANDLE_VALUE)
         return status;
     fileLen = ExpoGetFileSize(h, NULL);

@@ -41,29 +41,23 @@ static BOOL SendAll(SOCKET s, char *data, ULONG len)
     return TRUE;
 }
 
-STATUS HttpRequest(const char *Verb, const char *Path, BYTE *Body, ULONG BodyLen,
-                   BYTE *Reply, ULONG ReplyMax, ULONG *HttpStatus, BYTE **Content, ULONG *ContentLen)
+SOCKET HttpOpen(const char *Verb, const char *Path, BYTE *Body, ULONG BodyLen)
 {
-    STATUS status = STATUS_FAILURE;
     SOCKET s;
     SOCKADDR_IN address;
     char head[256];
-    ULONG at = 0, got = 0, i;
-
-    *HttpStatus = 0;
-    *Content = Reply;
-    *ContentLen = 0;
+    ULONG at = 0;
 
     s = Exposocket(AF_INET, SOCK_STREAM, 0);
     if (s == INVALID_SOCKET)
-        return STATUS_FAILURE;
+        return INVALID_SOCKET;
 
     memset(&address, 0, sizeof(address));
     address.sin_family = AF_INET;
     address.sin_port = htons(LB_PORT);
     address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if (Expoconnect(s, (SOCKADDR *)&address, sizeof(address)) == SOCKET_ERROR)
-        goto done;
+        goto fail;
 
     at = Append(head, at, Verb);
     at = Append(head, at, " ");
@@ -71,8 +65,28 @@ STATUS HttpRequest(const char *Verb, const char *Path, BYTE *Body, ULONG BodyLen
     at = Append(head, at, " HTTP/1.0\r\nContent-Type: application/octet-stream\r\nContent-Length: ");
     at = AppendNumber(head, at, BodyLen);
     at = Append(head, at, "\r\n\r\n");
-    if (!SendAll(s, head, at) || (BodyLen && !SendAll(s, (char *)Body, BodyLen)))
-        goto done;
+    if (SendAll(s, head, at) && (BodyLen == 0 || SendAll(s, (char *)Body, BodyLen)))
+        return s;
+
+fail:
+    Expoclosesocket(s);
+    return INVALID_SOCKET;
+}
+
+STATUS HttpRequest(const char *Verb, const char *Path, BYTE *Body, ULONG BodyLen,
+                   BYTE *Reply, ULONG ReplyMax, ULONG *HttpStatus, BYTE **Content, ULONG *ContentLen)
+{
+    STATUS status = STATUS_FAILURE;
+    SOCKET s;
+    ULONG got = 0, i;
+
+    *HttpStatus = 0;
+    *Content = Reply;
+    *ContentLen = 0;
+
+    s = HttpOpen(Verb, Path, Body, BodyLen);
+    if (s == INVALID_SOCKET)
+        return STATUS_FAILURE;
 
     /* The server closes the connection after its reply. */
     while (got < ReplyMax) {

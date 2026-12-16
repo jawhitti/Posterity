@@ -12,11 +12,28 @@ public class Host : MarshalByRefObject
 {
     public override object InitializeLifetimeService() { return null; }
 
-    public byte[] Process(string verb, string page, string query, string contentType, byte[] body)
+    public byte[] Process(string verb, string page, string query, string contentType, byte[] body, Sink sink)
     {
-        Worker w = new Worker(verb, page, query, contentType, body);
+        Worker w = new Worker(verb, page, query, contentType, body, sink);
         HttpRuntime.ProcessRequest(w);
         return w.Response();
+    }
+}
+
+// The client's socket, for a page that sends its reply in pieces with Response.Flush. It stays in
+// the server's AppDomain; the page's AppDomain reaches it through remoting.
+public class Sink : MarshalByRefObject
+{
+    Socket s;
+    public bool Used;
+
+    public Sink(Socket s) { this.s = s; }
+    public override object InitializeLifetimeService() { return null; }
+
+    public void Write(byte[] data)
+    {
+        Used = true;
+        s.Send(data);
     }
 }
 
@@ -28,13 +45,15 @@ class Worker : SimpleWorkerRequest
     string statusText = "OK";
     StringBuilder headers = new StringBuilder();
     MemoryStream output = new MemoryStream();
+    Sink sink;
 
-    public Worker(string verb, string page, string query, string contentType, byte[] body)
+    public Worker(string verb, string page, string query, string contentType, byte[] body, Sink sink)
         : base(page, query, TextWriter.Null)
     {
         this.verb = verb;
         this.contentType = contentType;
         this.body = body;
+        this.sink = sink;
     }
 
     public override string GetHttpVerbName() { return verb; }
@@ -70,8 +89,22 @@ class Worker : SimpleWorkerRequest
         output.Write(data, 0, length);
     }
 
+    // A Response.Flush before the end sends what the page has written so far: the first time the
+    // status and headers, without a Content-Length, so the reply runs until the connection closes.
+    public override void FlushResponse(bool finalFlush)
+    {
+        if (finalFlush || output.Length == 0) return;
+        if (!sink.Used)
+            sink.Write(Encoding.ASCII.GetBytes(String.Format("HTTP/1.0 {0} {1}\r\n{2}Connection: close\r\n\r\n",
+                                                             status, statusText, headers)));
+        sink.Write(output.ToArray());
+        output.SetLength(0);
+    }
+
+    // The whole reply, or for a flushed one, whatever the page wrote after its last flush.
     public byte[] Response()
     {
+        if (sink.Used) return output.ToArray();
         string head = String.Format("HTTP/1.0 {0} {1}\r\n{2}Content-Length: {3}\r\nConnection: close\r\n\r\n",
                                     status, statusText, headers, output.Length);
         byte[] h = Encoding.ASCII.GetBytes(head);
@@ -158,21 +191,23 @@ class LbWeb
         page = page.TrimStart('/');
         if (page == "") page = "Default.aspx";
 
+        Sink sink = new Sink(s);
         byte[] response;
-        try { response = host.Process(verb, page, query, contentType, body); }
+        try { response = host.Process(verb, page, query, contentType, body, sink); }
         catch (AppDomainUnloadedException)
         {
             Console.WriteLine("(new AppDomain)");
             host = NewHost();
-            response = host.Process(verb, page, query, contentType, body);
+            response = host.Process(verb, page, query, contentType, body, sink);
         }
         catch (RemotingException)
         {
             Console.WriteLine("(new host)");
             host = NewHost();
-            response = host.Process(verb, page, query, contentType, body);
+            response = host.Process(verb, page, query, contentType, body, sink);
         }
-        string status = Encoding.ASCII.GetString(response, 0, Math.Min(response.Length, 40)).Split('\r')[0];
+        string status = sink.Used ? "(sent in pieces)"
+                                  : Encoding.ASCII.GetString(response, 0, Math.Min(response.Length, 40)).Split('\r')[0];
         Console.WriteLine("{0} /{1} -> {2}", verb, page, status);
         s.Send(response);
     }
